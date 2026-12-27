@@ -56,6 +56,7 @@ def st(i:str):
     r=q("select status,result from claims where id=?",i)
     if not r: raise HTTPException(404)
     res=json.loads(r[0][1]) if r[0][1] else None
+    if res: res["fields"]={k:(__import__("re").sub(r"\s*\([A-Z]\d[^)]*\)","",str(v)) if k=="diagnosis" else v) for k,v in res["fields"].items() if k!="age"}
     return {"status":r[0][0],"result":res and {k:res[k] for k in ("decision","payable_amount","fields","fraud_flags")}|{"claim_type":res.get("claim_type","inpatient")}}
 e=lambda x:html.escape(str(x))
 def page(body): return HTMLResponse("<meta name=viewport content='width=device-width'><style>body{font:15px system-ui;max-width:900px;margin:2em auto;padding:0 1em}td{border-bottom:1px solid #ddd;padding:6px}</style>"+body)
