@@ -79,7 +79,7 @@ def claim(i:str,u=Depends(officer)):
     fl="".join(f"<tr><td>{e(k)}<td>{e(v)}<td>{link(*r['sources'][k])}" for k,v in r.get("fields",{}).items())
     ln="".join(f"<tr><td>{e(l['desc'])}<td>{l.get('amount','')}<td>{l.get('payable','')}<td>{e(l.get('reason',''))} {l.get('clause','')}<td>{link(l['file'],l['page']) if 'file' in l else ''}" for l in r.get("lines",[]))
     log_="".join(f"<li>{e(a)}: {e(b)}" for a,b in q("select actor,event from audit where id=?",i))
-    return page(f"<a href=/>Queue</a><h2>{s}: {r.get('decision','')} ₹{r.get('payable_amount','')}</h2>Claim type: {e(r.get('claim_type','inpatient'))}<form method=post action='/claim/{i}/network'>Network hospital: <select name=network><option value=1>yes<option value=0>no</select><button>Set and recalculate</button></form>Flags: {e(r.get('fraud_flags',[]))}<table>{fl}</table><table>{ln}</table><form method=post><select name=decision><option>approve<option>partial<option>reject<option>query</select> <input name=amount type=number min=0 required> <input name=reason placeholder=Reason required><button>Record decision</button></form><ul>{log_}</ul>")
+    return page(f"<a href=/>Queue</a> | <a href='/claim/{i}/chat'>Ask about this claim</a><h2>{s}: {r.get('decision','')} ₹{r.get('payable_amount','')}</h2>Claim type: {e(r.get('claim_type','inpatient'))}<form method=post action='/claim/{i}/network'>Network hospital: <select name=network><option value=1>yes<option value=0>no</select><button>Set and recalculate</button></form>Flags: {e(r.get('fraud_flags',[]))}<table>{fl}</table><table>{ln}</table><form method=post><select name=decision><option>approve<option>partial<option>reject<option>query</select> <input name=amount type=number min=0 required> <input name=reason placeholder=Reason required><button>Record decision</button></form><ul>{log_}</ul>")
 @app.post("/claim/{i}")
 def decide(i:str,decision:str=Form(),amount:float=Form(),reason:str=Form(),u=Depends(officer)):
     log(i,u,f"officer {decision} {amount}: {reason}")
@@ -99,3 +99,5 @@ def set_network(i:str,network:int=Form(),u=Depends(officer)):
         r.update(decision=dec,payable_amount=amt,lines=rows,claim_type=kind)
         q("update claims set result=? where id=?",json.dumps(r),i); log(i,"system",f"recalculated {dec} {amt}")
     return RedirectResponse(f"/claim/{i}",303)
+
+from app import chat  # registers the officer chat routes

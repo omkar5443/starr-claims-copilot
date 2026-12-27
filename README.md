@@ -60,3 +60,6 @@ Correct: 1/6 before, 6/6 after. Reproduce with `python -m scripts.evaluate_chang
 | 25 Dec | Wrote the SOAP adapter, change request, tests, age and fraud-check fixes, and drafted these documents |
 
 I ran the app, reported errors and tested the fixes on my machine.
+
+## Bonus: officer chat
+On a claim page, "Ask about this claim" answers from the data extracted from that claim. It cannot change amounts or decisions. Added 27 Dec with Claude.
