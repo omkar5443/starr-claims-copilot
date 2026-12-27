@@ -2,7 +2,7 @@
 
 Reads claim documents, applies policy rules in code, flags problems and sends the officer's decision to the SOAP core.
 
-- Live link: ADD_NGROK_LINK
+- Live link: https://throng-tarmac-preheated.ngrok-free.dev
 - Test login: username `officer1`, password `Dec@2606`
 
 ## Setup (macOS)

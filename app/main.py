@@ -50,7 +50,7 @@ def hook():
 def ev(b:dict):
     if not all(u.startswith(("http://","https://")) for u in b["files"]): raise HTTPException(400)
     fs=[(u.split("?")[0].split("/")[-1],urllib.request.urlopen(u,timeout=60)) for u in b["files"]]
-    return {"status_url":f"/api/eval/claims/{add(b['claim_id'],b['policy_number'],fs,b.get('network'))}"}
+    return {"status_url":os.getenv("PUBLIC_URL","")+f"/api/eval/claims/{add(b['claim_id'],b['policy_number'],fs,b.get('network'))}"}
 @app.get("/api/eval/claims/{i}",dependencies=[Depends(hook)])
 def st(i:str):
     r=q("select status,result from claims where id=?",i)
